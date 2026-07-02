@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Generator Pro</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#ffffff;
+    color:#000000;
+}
+
+header{
+    background:#f2f2f2;
+    color:#000;
+    padding:15px;
+    text-align:center;
+    font-size:20px;
+    font-weight:bold;
+    border-bottom:1px solid #ddd;
+}
+
+#top{
+    display:flex;
+    justify-content:space-around;
+    padding:10px;
+    background:#f9f9f9;
+    font-size:14px;
+    color:#000;
+    border-bottom:1px solid #ddd;
+}
+
+.container{
+    max-width:700px;
+    margin:20px auto;
+    padding:15px;
+}
+
+.card{
+    background:#ffffff;
+    padding:15px;
+    border-radius:12px;
+    border:1px solid #ddd;
+    box-shadow:0 2px 6px rgba(0,0,0,0.05);
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-top:5px;
+    margin-bottom:10px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    color:#000;
+    background:#fff;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    color:#fff;
+}
+
+#create{background:#00a86b;}
+#cancel{background:#e74c3c;display:none;}
+#copy{background:#3498db;display:none;}
+
+.progressBox{
+    width:100%;
+    height:20px;
+    background:#eee;
+    border-radius:10px;
+    overflow:hidden;
+    margin-top:10px;
+}
+
+#bar{
+    height:100%;
+    width:0%;
+    background:#2ecc71;
+}
+
+textarea{
+    width:100%;
+    height:200px;
+    margin-top:10px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    padding:10px;
+    color:#000;
+    background:#fff;
+}
+</style>
+</head>
+
+<body>
+
+<header>TEXT GENERATOR</header>
+
+<div id="top">
+<div>Ký tự: <span id="c">0</span></div>
+<div>Đã tạo: <span id="d">0</span></div>
+<div>%: <span id="p">0</span></div>
+</div>
+
+<div class="container">
+<div class="card">
+
+<label>Nội dung</label>
+<input id="text" placeholder="Nhập nội dung">
+
+<label>Số lần (max 1.000.000)</label>
+<input id="num" type="number" min="1" max="1000000">
+
+<button id="create">TẠO</button>
+<button id="cancel">HỦY</button>
+
+<div class="progressBox">
+<div id="bar"></div>
+</div>
+
+<div id="percent">0%</div>
+
+<textarea id="out"></textarea>
+
+<button id="copy">SAO CHÉP</button>
+
+</div>
+</div>
+
+<script>
+let stop=false;
+let i=0,total=0;
+let txt="";
+let outArr=[];
+
+const text=document.getElementById("text");
+const num=document.getElementById("num");
+const create=document.getElementById("create");
+const cancel=document.getElementById("cancel");
+const copy=document.getElementById("copy");
+const bar=document.getElementById("bar");
+const out=document.getElementById("out");
+
+const c=document.getElementById("c");
+const d=document.getElementById("d");
+const p=document.getElementById("p");
+const percent=document.getElementById("percent");
+
+text.addEventListener("input",()=>{
+c.innerText=text.value.length;
+});
+
+create.onclick=()=>{
+txt=text.value.trim();
+total=parseInt(num.value);
+
+if(!txt||!total||total<1||total>1000000){
+alert("Sai dữ liệu");
+return;
+}
+
+stop=false;
+i=0;
+outArr.push((i + 1) + " " + txt);
+out.value="";
+
+create.style.display="none";
+cancel.style.display="block";
+copy.style.display="none";
+
+run();
+};
+
+cancel.onclick=()=>{
+stop=true;
+create.style.display="block";
+cancel.style.display="none";
+};
+
+copy.onclick=()=>{
+out.select();
+document.execCommand("copy");
+copy.innerText="Đã copy";
+setTimeout(()=>copy.innerText="SAO CHÉP",1500);
+};
+
+function run(){
+if(stop) return;
+
+let start=performance.now();
+
+while(i<total && performance.now()-start<12){
+outArr.push((i + 1) + " " + txt);
+i++;
+}
+
+let pr=Math.floor(i/total*100);
+
+bar.style.width=pr+"%";
+percent.innerText=pr+"%";
+p.innerText=pr;
+d.innerText=i;
+
+if(i<total){
+requestAnimationFrame(run);
+}else{
+out.value=outArr.join("\n");
+copy.style.display="block";
+create.style.display="block";
+cancel.style.display="none";
+}
+}
+</script>
+
+</body>
+</html>
